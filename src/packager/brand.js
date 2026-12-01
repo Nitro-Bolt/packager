@@ -29,24 +29,22 @@ PRIVACY_POLICY is a link to the privacy policy.
 If this is set to an empty string, the link is removed.
 */
 
-module.exports = {
-  APP_NAME: 'NitroBolt Packager',
-  WEBSITE: 'https://packager.nitrobolt.org/',
-  COPYRIGHT_NOTICE: `Copyright (C) 2023-2026 NitroBolt
+export const APP_NAME = 'NitroBolt Packager';
+export const WEBSITE = 'https://packager.nitrobolt.org/';
+export const COPYRIGHT_NOTICE = `Copyright (C) 2023-2026 NitroBolt
 
 The Source Code Form of this program is available under the terms of the
 Mozilla Public License, v. 2.0. You can obtain a copy of the license at
-https://www.mozilla.org/en-US/MPL/2.0/.`,
-  ACCENT_COLOR: '#ff5726',
-  SOURCE_CODE: 'https://github.com/Nitro-Bolt/packager',
-  FEEDBACK_PRIMARY: {
-    name: 'Scratch',
-    link: 'https://scratch.mit.edu/users/CubesterYT/#comments'
-  },
-  FEEDBACK_SECONDARY: {
-    name: 'GitHub',
-    link: 'https://github.com/Nitro-Bolt/packager/issues'
-  },
-  DONATE: '',
-  PRIVACY_POLICY: 'https://turbowarp.org/privacy.html',
+https://www.mozilla.org/en-US/MPL/2.0/.`;
+export const ACCENT_COLOR = '#ff5726';
+export const SOURCE_CODE = 'https://github.com/Nitro-Bolt/packager';
+export const FEEDBACK_PRIMARY = {
+  name: 'Scratch',
+  link: 'https://scratch.mit.edu/users/CubesterYT/#comments'
 };
+export const FEEDBACK_SECONDARY = {
+  name: 'GitHub',
+  link: 'https://github.com/Nitro-Bolt/packager/issues'
+};
+export const DONATE = '';
+export const PRIVACY_POLICY = 'https://turbowarp.org/privacy.html';

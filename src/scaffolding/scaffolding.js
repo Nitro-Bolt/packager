@@ -1,14 +1,14 @@
 import JSZip from '@turbowarp/jszip';
 
-import {VM, Renderer, AudioEngine, BitmapAdapter} from './scratch-libraries';
-import Storage from './storage';
-import {EventTarget} from '../common/event-target';
-import VideoProvider from './video';
-import Cloud from './cloud';
-import Question from './question';
-import {TableMonitor, ListMonitor, VariableMonitor} from './monitor';
-import ControlBar from './control-bar';
-import {isValidListValue, isValidVariableValue} from './verify-value';
+import {VM, Renderer, AudioEngine, BitmapAdapter} from './scratch-libraries.js';
+import Storage from './storage.js';
+import {EventTarget} from '../common/event-target.js';
+import VideoProvider from './video.js';
+import Cloud from './cloud.js';
+import Question from './question.js';
+import {TableMonitor, ListMonitor, VariableMonitor} from './monitor.js';
+import ControlBar from './control-bar.js';
+import {isValidListValue, isValidVariableValue} from './verify-value.js';
 import defaultMessages from './messages.json';
 import styles from './style.css';
 
@@ -388,7 +388,13 @@ class Scaffolding extends EventTarget {
       }
     });
 
+    // VM resets cloud provider on each project load, which is reachable via extensions.
+    // So we have to do this on every load.
     this.cloudManager = new Cloud.CloudManager(this);
+    this.vm.runtime.on('PROJECT_LOADED', () => {
+      this.vm.setCloudProvider(this.cloudManager);
+      this.cloudManager.projectReady();
+    });
 
     this.renderer = new Renderer(
       this._canvas,
@@ -499,8 +505,6 @@ class Scaffolding extends EventTarget {
   loadProject (data) {
     return this.vm.loadProject(data)
       .then(() => {
-        this.vm.setCloudProvider(this.cloudManager);
-        this.cloudManager.projectReady();
         this.renderer.draw();
         // Render again after a short delay because some costumes are loaded async
         setTimeout(() => {
