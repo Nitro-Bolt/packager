@@ -164,11 +164,21 @@ class VariableMonitor extends Monitor {
       this.label.className = styles.monitorLabel;
       this.label.textContent = this.getLabel();
 
-      this.valueElement = document.createElement('div');
-      this.valueElement.className = styles.monitorValue + ' ' + styles.monitorValueColor;
-
       this.valueRow.appendChild(this.label);
-      this.valueRow.appendChild(this.valueElement);
+
+      if (this.mode === 'checkbox') {
+        this.checkbox = document.createElement('input');
+        this.checkbox.className = styles.monitorCheckbox;
+        this.checkbox.type = 'checkbox';
+        this.checkbox.addEventListener('change', this.oncheckboxchange.bind(this));
+        this.valueRow.classList.add(styles.monitorCheckboxRow);
+        this.valueRow.appendChild(this.checkbox);
+      } else {
+        this.valueElement = document.createElement('div');
+        this.valueElement.className = styles.monitorValue + ' ' + styles.monitorValueColor;
+        this.valueRow.appendChild(this.valueElement);
+      }
+
       this.inner.appendChild(this.valueRow);
 
       if (this.mode === 'slider') {
@@ -204,11 +214,16 @@ class VariableMonitor extends Monitor {
       runtime.ioDevices.cloud.requestUpdateVariable(variable.name, variable.value);
     }
     this._value = value;
-    this.valueElement.textContent = value;
+    if (this.valueElement) this.valueElement.textContent = value;
+    if (this.checkbox) this.checkbox.checked = value;
   }
 
   onsliderchange (e) {
     this.setVariableValue(+e.target.value);
+  }
+
+  oncheckboxchange (e) {
+    this.setVariableValue(e.target.checked);
   }
 
   update (monitor) {
@@ -218,8 +233,15 @@ class VariableMonitor extends Monitor {
       return;
     }
 
-    const monitorContent = monitor.get('monitorContent') || null;
     let value = monitor.get('value');
+    if (this.checkbox) {
+      if (this._value !== value) {
+        this._value = value;
+        this.checkbox.checked = value;
+      }
+      return;
+    }
+    const monitorContent = monitor.get('monitorContent') || null;
     if (typeof value === 'number' && !Object.is(value, -0)) {
       value = Number(value.toFixed(6));
     }
