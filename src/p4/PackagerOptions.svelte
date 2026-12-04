@@ -57,6 +57,48 @@
     if (storedSettings.compilerOptions && typeof storedSettings.compilerOptions.catchErrors === 'boolean') {
       defaultOptions.compiler.catchErrors = storedSettings.compilerOptions.catchErrors;
     }
+    if (storedSettings.packagerOptions) {
+      const packagerOptions = storedSettings.packagerOptions;
+      if (typeof packagerOptions.resizeMode === 'string') defaultOptions.resizeMode = packagerOptions.resizeMode;
+      if (typeof packagerOptions.autoplay === 'string') defaultOptions.autoplay = packagerOptions.autoplay;
+      if (typeof packagerOptions.username === 'string') defaultOptions.username = packagerOptions.username;
+      if (typeof packagerOptions.closeWhenStopped === 'boolean') defaultOptions.closeWhenStopped = packagerOptions.closeWhenStopped;
+      if (typeof packagerOptions.customCss === 'string') defaultOptions.custom.css = packagerOptions.customCss;
+      if (typeof packagerOptions.customJs === 'string') defaultOptions.custom.js = packagerOptions.customJs;
+      if (typeof packagerOptions.appearanceBackground === 'string') defaultOptions.appearance.background = packagerOptions.appearanceBackground;
+      if (typeof packagerOptions.appearanceForeground === 'string') defaultOptions.appearance.foreground = packagerOptions.appearanceForeground;
+      if (typeof packagerOptions.appearanceAccent === 'string') defaultOptions.appearance.accent = packagerOptions.appearanceAccent;
+      if (typeof packagerOptions.loadingScreenProgressBar === 'boolean') defaultOptions.loadingScreen.progressBar = packagerOptions.loadingScreenProgressBar;
+      if (typeof packagerOptions.loadingScreenText === 'string') defaultOptions.loadingScreen.text = packagerOptions.loadingScreenText;
+      if (typeof packagerOptions.controlsGreenFlag === 'boolean') defaultOptions.controls.greenFlag = packagerOptions.controlsGreenFlag;
+      if (typeof packagerOptions.controlsStopAll === 'boolean') defaultOptions.controls.stopAll = packagerOptions.controlsStopAll;
+      if (typeof packagerOptions.controlsFullscreen === 'boolean') defaultOptions.controls.fullscreen = packagerOptions.controlsFullscreen;
+      if (typeof packagerOptions.controlsPause === 'boolean') defaultOptions.controls.pause = packagerOptions.controlsPause;
+      if (typeof packagerOptions.monitorsEditableLists === 'boolean') defaultOptions.monitors.editableLists = packagerOptions.monitorsEditableLists;
+      if (typeof packagerOptions.monitorsVariableColor === 'string') defaultOptions.monitors.variableColor = packagerOptions.monitorsVariableColor;
+      if (typeof packagerOptions.monitorsListColor === 'string') defaultOptions.monitors.listColor = packagerOptions.monitorsListColor;
+      if (typeof packagerOptions.compilerEnabled === 'boolean') defaultOptions.compilerEnabled = packagerOptions.compilerEnabled;
+      if (typeof packagerOptions.compilerWarpTimer === 'boolean') defaultOptions.compilerWarpTimer = packagerOptions.compilerWarpTimer;
+      if (typeof packagerOptions.packagedRuntime === 'boolean') defaultOptions.packagedRuntime = packagerOptions.packagedRuntime;
+      if (typeof packagerOptions.appPackageName === 'string' && packagerOptions.appPackageName.length > 0) defaultOptions.app.packageName = packagerOptions.appPackageName;
+      if (typeof packagerOptions.appWindowTitle === 'string' && packagerOptions.appWindowTitle.length > 0) defaultOptions.app.windowTitle = packagerOptions.appWindowTitle;
+      if (typeof packagerOptions.appWindowMode === 'string') defaultOptions.app.windowMode = packagerOptions.appWindowMode;
+      if (typeof packagerOptions.appVersion === 'string') defaultOptions.app.version = packagerOptions.appVersion;
+      if (typeof packagerOptions.appEscapeBehavior === 'string') defaultOptions.app.escapeBehavior = packagerOptions.appEscapeBehavior;
+      if (typeof packagerOptions.appWindowControls === 'string') defaultOptions.app.windowControls = packagerOptions.appWindowControls;
+      if (typeof packagerOptions.appBackgroundThrottling === 'boolean') defaultOptions.app.backgroundThrottling = packagerOptions.appBackgroundThrottling;
+      if (typeof packagerOptions.chunksGamepad === 'boolean') defaultOptions.chunks.gamepad = packagerOptions.chunksGamepad;
+      if (typeof packagerOptions.chunksPointerlock === 'boolean') defaultOptions.chunks.pointerlock = packagerOptions.chunksPointerlock;
+      if (typeof packagerOptions.cloudMode === 'string') defaultOptions.cloudVariables.mode = packagerOptions.cloudMode;
+      if (typeof packagerOptions.cloudHost === 'string') defaultOptions.cloudVariables.cloudHost = packagerOptions.cloudHost;
+      if (typeof packagerOptions.specialCloudBehaviors === 'boolean') defaultOptions.cloudVariables.specialCloudBehaviors = packagerOptions.specialCloudBehaviors;
+      if (typeof packagerOptions.unsafeCloudBehaviors === 'boolean') defaultOptions.cloudVariables.unsafeCloudBehaviors = packagerOptions.unsafeCloudBehaviors;
+      if (typeof packagerOptions.cursorType === 'string') defaultOptions.cursor.type = packagerOptions.cursorType;
+      if (typeof packagerOptions.cursorCenterX === 'number') defaultOptions.cursor.center.x = packagerOptions.cursorCenterX;
+      if (typeof packagerOptions.cursorCenterY === 'number') defaultOptions.cursor.center.y = packagerOptions.cursorCenterY;
+      if (typeof packagerOptions.bakeExtensions === 'boolean') defaultOptions.bakeExtensions = packagerOptions.bakeExtensions;
+      if (typeof packagerOptions.maxTextureDimension === 'number') defaultOptions.maxTextureDimension = packagerOptions.maxTextureDimension;
+    }
   }
   const options = writablePersistentStore(`PackagerOptions.${projectData.uniqueId}`, defaultOptions);
 
@@ -889,7 +931,7 @@
         <label class="option">
           <input type="radio" name="environment" bind:group={$options.target} value="electron-linux-arm64">
           {$_('options.application-linux-arm64').replace('{type}', 'Electron')}
-        </label>  
+        </label>
       </div>
 
       <div class="group">
