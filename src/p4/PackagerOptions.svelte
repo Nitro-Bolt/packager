@@ -98,6 +98,10 @@
       if (typeof packagerOptions.cursorCenterY === 'number') defaultOptions.cursor.center.y = packagerOptions.cursorCenterY;
       if (typeof packagerOptions.bakeExtensions === 'boolean') defaultOptions.bakeExtensions = packagerOptions.bakeExtensions;
       if (typeof packagerOptions.maxTextureDimension === 'number') defaultOptions.maxTextureDimension = packagerOptions.maxTextureDimension;
+      if (typeof packagerOptions.extensionPermissions === 'string') defaultOptions.extensionPermissions = packagerOptions.extensionPermissions;
+      if (typeof packagerOptions.steamworksAppId === 'string') defaultOptions.steamworks.appId = packagerOptions.steamworksAppId;
+      if (typeof packagerOptions.steamworksOnError === 'string') defaultOptions.steamworks.onError = packagerOptions.steamworksOnError;
+      if (typeof packagerOptions.richPresenceOnError === 'string') defaultOptions.richPresence.onError = packagerOptions.richPresenceOnError;
     }
   }
   const options = writablePersistentStore(`PackagerOptions.${projectData.uniqueId}`, defaultOptions);
