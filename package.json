@@ -38,7 +38,6 @@
     "@turbowarp/jszip": "^4.0.0",
     "@turbowarp/sbdl": "github:Nitro-Bolt/sb-downloader#master",
     "cross-fetch": "^4.1.0",
-    "scratch-parser": "link:../scratch-parser",
     "sha.js": "^2.4.11"
   },
   "devDependencies": {
