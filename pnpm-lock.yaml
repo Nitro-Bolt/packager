@@ -4,9 +4,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: true
 
-overrides:
-  '@turbowarp/sbdl': link:../sb-downloader
-
 importers:
 
   .:
