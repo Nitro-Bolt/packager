@@ -70,6 +70,7 @@
       if (typeof packagerOptions.appearanceAccent === 'string') defaultOptions.appearance.accent = packagerOptions.appearanceAccent;
       if (typeof packagerOptions.loadingScreenProgressBar === 'boolean') defaultOptions.loadingScreen.progressBar = packagerOptions.loadingScreenProgressBar;
       if (typeof packagerOptions.loadingScreenText === 'string') defaultOptions.loadingScreen.text = packagerOptions.loadingScreenText;
+      if (typeof packagerOptions.loadingScreenImageMode === 'string') defaultOptions.loadingScreen.imageMode = packagerOptions.loadingScreenImageMode;
       if (typeof packagerOptions.controlsGreenFlag === 'boolean') defaultOptions.controls.greenFlag = packagerOptions.controlsGreenFlag;
       if (typeof packagerOptions.controlsStopAll === 'boolean') defaultOptions.controls.stopAll = packagerOptions.controlsStopAll;
       if (typeof packagerOptions.controlsFullscreen === 'boolean') defaultOptions.controls.fullscreen = packagerOptions.controlsFullscreen;
