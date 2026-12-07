@@ -19,7 +19,7 @@ importers:
         version: 4.0.0
       '@turbowarp/sbdl':
         specifier: github:Nitro-Bolt/sb-downloader#master
-        version: https://codeload.github.com/Nitro-Bolt/sb-downloader/tar.gz/4488578312069b267a56ef3d916f0a2cfc442595
+        version: https://codeload.github.com/Nitro-Bolt/sb-downloader/tar.gz/3cbfdc852189263a4a13e5484783645b6ad22ea0
       cross-fetch:
         specifier: ^4.1.0
         version: 4.1.0
@@ -671,8 +671,8 @@ packages:
   '@turbowarp/sb3fix@0.6.0':
     resolution: {integrity: sha512-Xs69hkrO06YRyMzIQu5+njHdPT8gOAiJ3aGgW4GE4nCXZNPS/1m+raXxPnSS8iESMlB3v8waJkMCYHYpjbao0Q==}
 
-  '@turbowarp/sbdl@https://codeload.github.com/Nitro-Bolt/sb-downloader/tar.gz/4488578312069b267a56ef3d916f0a2cfc442595':
-    resolution: {tarball: https://codeload.github.com/Nitro-Bolt/sb-downloader/tar.gz/4488578312069b267a56ef3d916f0a2cfc442595}
+  '@turbowarp/sbdl@https://codeload.github.com/Nitro-Bolt/sb-downloader/tar.gz/3cbfdc852189263a4a13e5484783645b6ad22ea0':
+    resolution: {tarball: https://codeload.github.com/Nitro-Bolt/sb-downloader/tar.gz/3cbfdc852189263a4a13e5484783645b6ad22ea0}
     version: 7.0.0
     hasBin: true
 
@@ -4669,7 +4669,7 @@ snapshots:
     dependencies:
       '@turbowarp/jszip': 4.0.0
 
-  '@turbowarp/sbdl@https://codeload.github.com/Nitro-Bolt/sb-downloader/tar.gz/4488578312069b267a56ef3d916f0a2cfc442595':
+  '@turbowarp/sbdl@https://codeload.github.com/Nitro-Bolt/sb-downloader/tar.gz/3cbfdc852189263a4a13e5484783645b6ad22ea0':
     dependencies:
       '@turbowarp/json': 0.1.2
       '@turbowarp/jszip': 4.0.0
