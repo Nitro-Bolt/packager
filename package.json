@@ -38,6 +38,7 @@
     "@turbowarp/jszip": "^4.0.0",
     "@turbowarp/sbdl": "^7.0.0",
     "cross-fetch": "^4.1.0",
+    "scratch-parser": "link:../scratch-parser",
     "sha.js": "^2.4.11"
   },
   "devDependencies": {
@@ -73,6 +74,9 @@
     }
   },
   "pnpm": {
-    "onlyBuiltDependencies": []
+    "onlyBuiltDependencies": [],
+    "overrides": {
+      "@turbowarp/sbdl": "link:../sb-downloader"
+    }
   }
 }

@@ -114,7 +114,9 @@
           <!-- svelte-ignore a11y-missing-attribute -->
           <img src={url} width={size[0]} height={size[1]}>
         {/each}
-        <div>{$_('fileInput.selected').replace('{file}', file.name)}</div>
+        {#if file.name}
+          <div>{$_('fileInput.selected').replace('{file}', file.name)}</div>
+        {/if}
         <button on:click={clear}>{$_('fileInput.clear')}</button>
       </div>
     {:else}

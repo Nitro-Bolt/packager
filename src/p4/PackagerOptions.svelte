@@ -134,11 +134,23 @@
   const icon = fileStore.writableFileStore(`PackagerOptions.icon.${projectData.uniqueId}`);
   $: $options.app.icon = $icon;
 
+  if (projectData.project.imageBuffers.icon) {
+    $icon = new Blob([projectData.project.imageBuffers.icon]);
+  }
+
   const customCursorIcon = fileStore.writableFileStore(`PackagerOptions.customCursorIcon.${projectData.uniqueId}`);
   $: $options.cursor.custom = $customCursorIcon;
 
+  if (projectData.project.imageBuffers.cursor) {
+    $customCursorIcon = new Blob([projectData.project.imageBuffers.cursor]);
+  }
+
   const loadingScreenImage = fileStore.writableFileStore(`PackagerOptions.loadingScreenImage.${projectData.uniqueId}`);
   $: $options.loadingScreen.image = $loadingScreenImage;
+
+  if (projectData.project.imageBuffers.loading) {
+    $loadingScreenImage = new Blob([projectData.project.imageBuffers.loading]);
+  }
 
   $: title = $options.app.windowTitle;
 
