@@ -1,5 +1,5 @@
 import optimizeSb3Json from './minify/sb3.js';
-import {downloadProjectFromBuffer} from '@turbowarp/sbdl';
+import {downloadProjectFromBuffer} from '@nitro-bolt/sbdl';
 import * as ExtendedJSON from '@turbowarp/json';
 
 const unknownAnalysis = () => ({

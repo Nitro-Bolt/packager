@@ -221,7 +221,7 @@ const makeNode = () => ({
   },
   externals: {
     '@turbowarp/jszip': '@turbowarp/jszip',
-    '@turbowarp/sbdl': '@turbowarp/sbdl',
+    '@nitro-bolt/sbdl': '@nitro-bolt/sbdl',
     '@fiahfy/icns': '@fiahfy/icns',
     'cross-fetch': 'cross-fetch',
     'sha.js': 'sha.js',
