@@ -23,7 +23,7 @@ jobs:
           node-version: 26
 
       - name: Update dependencies
-        run: pnpm update scratch-vm scratch-render
+        run: pnpm update scratch-vm scratch-render @turbowarp/sbdl
 
       - name: Check for changes
         id: changes
