@@ -1,5 +1,3 @@
-const RawSource = require('webpack-sources').RawSource;
-
 const PLUGIN_NAME = 'AddBuildIDToOutputPlugin';
 
 class AddBuildIDToOutputPlugin {
@@ -7,15 +5,18 @@ class AddBuildIDToOutputPlugin {
     this.magic = `\n// ${id} =^..^=`;
   }
   apply(compiler) {
-    compiler.hooks.emit.tap(PLUGIN_NAME, (compilation) => {
-      for (const assetName of Object.keys(compilation.assets)) {
-        if (assetName.endsWith('.js')) {
-          const asset = compilation.getAsset(assetName);
-          const source = asset.source.source().toString();
-          const newSource = `${source}${this.magic}`;
-          compilation.updateAsset(assetName, new RawSource(newSource));
+    const {Compilation, sources: {ConcatSource}} = compiler.webpack;
+    compiler.hooks.thisCompilation.tap(PLUGIN_NAME, compilation => {
+      compilation.hooks.processAssets.tap({
+        name: PLUGIN_NAME,
+        stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 1
+      }, assets => {
+        for (const name of Object.keys(assets)) {
+          if (name.endsWith('.js')) {
+            compilation.updateAsset(name, source => new ConcatSource(source, this.magic));
+          }
         }
-      }
+      });
     });
   }
 }

@@ -9,11 +9,11 @@ class Monitor {
   constructor (parent, monitor) {
     this.parent = parent;
 
-    this.id = monitor.get('id');
-    this.spriteName = monitor.get('spriteName');
-    this.targetId = monitor.get('targetId');
-    this.opcode = monitor.get('opcode');
-    this.params = monitor.get('params');
+    this.id = monitor.id;
+    this.spriteName = monitor.spriteName;
+    this.targetId = monitor.targetId;
+    this.opcode = monitor.opcode;
+    this.params = monitor.params;
 
     this.root = document.createElement('div');
     this.root.className = styles.monitorRoot;
@@ -133,9 +133,9 @@ class Monitor {
   }
 
   update (monitor) {
-    this.x = monitor.get('x');
-    this.y = monitor.get('y');
-    this.visible = monitor.get('visible');
+    this.x = monitor.x;
+    this.y = monitor.y;
+    this.visible = monitor.visible;
     this.root.style.transform = `translate(${Math.round(this.x)}px, ${Math.round(this.y)}px)`;
     this.root.style.display = this.visible ? '' : 'none';
     this.updateColor();
@@ -146,7 +146,7 @@ class VariableMonitor extends Monitor {
   constructor (parent, monitor) {
     super(parent, monitor);
 
-    this.mode = monitor.get('mode');
+    this.mode = monitor.mode;
 
     if (this.mode === 'large') {
       this.valueElement = document.createElement('div');
@@ -188,9 +188,9 @@ class VariableMonitor extends Monitor {
         this.slider = document.createElement('input');
         this.slider.className = styles.monitorSlider;
         this.slider.type = 'range';
-        this.slider.min = monitor.get('sliderMin');
-        this.slider.max = monitor.get('sliderMax');
-        this.slider.step = monitor.get('isDiscrete') ? 1 : 0.01;
+        this.slider.min = monitor.sliderMin;
+        this.slider.max = monitor.sliderMax;
+        this.slider.step = monitor.isDiscrete ? 1 : 0.01;
         this.slider.addEventListener('input', this.onsliderchange.bind(this));
 
         this.sliderRow.appendChild(this.slider);
@@ -202,7 +202,7 @@ class VariableMonitor extends Monitor {
 
     this.parent._monitorOverlay.appendChild(this.root);
 
-    this._value = '';
+    this._value = null;
     this._monitorContent = null;
   }
 
@@ -213,9 +213,7 @@ class VariableMonitor extends Monitor {
       const runtime = this.parent.vm.runtime;
       runtime.ioDevices.cloud.requestUpdateVariable(variable.name, variable.value);
     }
-    this._value = value;
-    if (this.valueElement) this.valueElement.textContent = value;
-    if (this.checkbox) this.checkbox.checked = value;
+    this.updateValue(value);
   }
 
   onsliderchange (e) {
@@ -233,25 +231,35 @@ class VariableMonitor extends Monitor {
       return;
     }
 
-    let value = monitor.get('value');
+    this.updateValue(monitor.value, monitor.monitorContent);
+  }
+
+  updateValue (value, monitorContent = null) {
     if (this.checkbox) {
-      if (this._value !== value) {
-        this._value = value;
-        this.checkbox.checked = value;
+      const checked = Boolean(value);
+      if (this.checkbox.checked !== checked) {
+        this.checkbox.checked = checked;
       }
       return;
     }
-    const monitorContent = monitor.get('monitorContent') || null;
+
+    monitorContent = monitorContent || null;
+    const contentChanged = this._monitorContent !== monitorContent;
+    const canReuseText = value === null || typeof value !== 'object';
+    if (!contentChanged && canReuseText && this._value !== null && Object.is(this._rawValue, value)) {
+      return;
+    }
+    this._rawValue = value;
+
     if (typeof value === 'number' && !Object.is(value, -0)) {
       value = Number(value.toFixed(6));
     }
     value = safeStringify(value);
 
-    if (this._monitorContent !== monitorContent) {
-      this._monitorContent = monitorContent;
-      if (monitorContent) this.valueElement.innerHTML = monitorContent;
-    }
-    if (!monitorContent && (this._value !== value || this.valueElement.innerHTML)) {
+    this._monitorContent = monitorContent;
+    if (monitorContent) {
+      if (contentChanged) this.valueElement.innerHTML = monitorContent;
+    } else if (contentChanged || this._value !== value) {
       this._value = value;
       this.valueElement.textContent = value;
       if (this.slider) {
@@ -598,12 +606,12 @@ class ListMonitor extends Monitor {
       return;
     }
 
-    this.width = monitor.get('width') || 100;
-    this.height = monitor.get('height') || 200;
+    this.width = monitor.width || 100;
+    this.height = monitor.height || 200;
     this.root.style.width = `${this.width}px`;
     this.root.style.height = `${this.height}px`;
 
-    this.updateValue(monitor.get('value'));
+    this.updateValue(monitor.value);
   }
 
   createRow (index) {
@@ -633,6 +641,9 @@ class ListMonitor extends Monitor {
   }
 
   updateValue (value) {
+    if (!Array.isArray(value)) {
+      value = [];
+    }
     this.value = value;
 
     if (value.length !== this.oldLength) {
@@ -822,12 +833,12 @@ class TableMonitor extends Monitor {
       return;
     }
 
-    this.width = monitor.get('width') || 100;
-    this.height = monitor.get('height') || 200;
+    this.width = monitor.width || 100;
+    this.height = monitor.height || 200;
     this.root.style.width = `${this.width}px`;
     this.root.style.height = `${this.height}px`;
 
-    this.updateValue(monitor.get('value'));
+    this.updateValue(monitor.value);
   }
 
   normalizeValue (value) {

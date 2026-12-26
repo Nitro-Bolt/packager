@@ -32,8 +32,6 @@ jobs:
         mkdir -p web
         pnpm run build-prod
         cp -r dist/* web
-      env:
-        ENABLE_SERVICE_WORKER: "1"
     - name: Build standalone
       run: |
         pnpm run build-standalone-prod

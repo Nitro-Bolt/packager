@@ -1,6 +1,6 @@
 import JSZip from '@turbowarp/jszip';
 
-import {VM, Renderer, AudioEngine, BitmapAdapter} from './scratch-libraries.js';
+import {VM, Renderer, AudioEngine, BitmapAdapter, loadFonts} from './scratch-libraries.js';
 import Storage from './storage.js';
 import {EventTarget} from '../common/event-target.js';
 import VideoProvider from './video.js';
@@ -346,6 +346,7 @@ class Scaffolding extends EventTarget {
   setup () {
     this._configuredWidth = this.width;
     this._configuredHeight = this.height;
+    loadFonts();
 
     this.vm = new VM();
     const debuggerFactory = this.vm.extensionManager.builtinExtensions.debugger;
@@ -365,6 +366,7 @@ class Scaffolding extends EventTarget {
     this.vm.setCompatibilityMode(true);
     this.vm.setLocale(navigator.language);
     this.vm.on('MONITORS_UPDATE', this._onmonitorsupdate.bind(this));
+    this.vm.runtime.on('AFTER_EXECUTE', this._onafterexecute.bind(this));
     this.vm.runtime.on('QUESTION', this._onquestion.bind(this));
     this.vm.on('PROJECT_RUN_START', () => this.dispatchEvent(new Event('PROJECT_RUN_START')));
     this.vm.on('PROJECT_RUN_STOP', () => this.dispatchEvent(new Event('PROJECT_RUN_STOP')));
@@ -462,16 +464,22 @@ class Scaffolding extends EventTarget {
   }
 
   _onmonitorsupdate (monitors) {
-    for (const monitorData of monitors.valueSeq()) {
-      const id = monitorData.get('id');
+    for (const [id, monitor] of this._monitors) {
+      if (!monitors.has(id)) {
+        monitor.root.remove();
+        this._monitors.delete(id);
+      }
+    }
+    for (const monitorData of monitors.values()) {
+      const id = monitorData.id;
       if (!this._monitors.has(id)) {
-        const visible = monitorData.get('visible');
+        const visible = monitorData.visible;
         if (!visible) {
           // Would be a waste to make it now
           continue;
         }
         // TODO: add to DOM in same order as appears in list
-        const mode = monitorData.get('mode');
+        const mode = monitorData.mode;
         if (mode === 'table') {
           this._monitors.set(id, new TableMonitor(this, monitorData));
         } else if (mode === 'list') {
@@ -482,6 +490,22 @@ class Scaffolding extends EventTarget {
       }
       const monitorObject = this._monitors.get(id);
       monitorObject.update(monitorData);
+    }
+  }
+
+  _onafterexecute () {
+    if (this._monitors.size === 0) {
+      return;
+    }
+    const monitorState = this.vm.runtime.getMonitorState();
+    for (const [id, monitorObject] of this._monitors.entries()) {
+      if (!monitorObject.visible) {
+        continue;
+      }
+      const monitorData = monitorState.get(id);
+      if (monitorData && monitorData.visible) {
+        monitorObject.updateValue(monitorData.value, monitorData.monitorContent);
+      }
     }
   }
 
@@ -503,7 +527,8 @@ class Scaffolding extends EventTarget {
   }
 
   loadProject (data) {
-    return this.vm.loadProject(data)
+    return loadFonts()
+      .then(() => this.vm.loadProject(data))
       .then(() => {
         this.renderer.draw();
         // Render again after a short delay because some costumes are loaded async

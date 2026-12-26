@@ -2,14 +2,16 @@
 
 import VM from 'scratch-vm';
 import Renderer from 'scratch-render';
-import ScratchStorage from '@nitro-bolt/scratch-storage';
+import ScratchStorage from 'scratch-storage';
 import AudioEngine from 'scratch-audio';
 import {BitmapAdapter} from '@turbowarp/scratch-svg-renderer';
+import {loadFonts} from '@turbowarp/scratch-render-fonts';
 
 export {
     VM,
     Renderer,
     ScratchStorage,
     AudioEngine,
-    BitmapAdapter
+    BitmapAdapter,
+    loadFonts
 };

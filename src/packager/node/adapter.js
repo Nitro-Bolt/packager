@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import {promisify} from 'util';
 import fetch from 'cross-fetch';
-import {name} from '../../../package.json';
+import packageJSON from '../../../package.json';
 import defaultIcon from '../images/default-icon.png';
 import Image from './image.js';
 
@@ -56,7 +56,7 @@ class NodeAdapter {
           // ignore
         }
       }
-      console.log(`[${name}]: downloading large asset ${src}; this may take a while`);
+      console.log(`[${packageJSON.name}]: downloading large asset ${src}; this may take a while`);
       const res = await fetch(src);
       if (!res.ok) {
         throw new Error(`Unexpected status code: ${res.status}`);

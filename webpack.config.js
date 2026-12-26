@@ -4,8 +4,6 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const AddBuildIDToOutputPlugin = require('./src/build/add-build-id-to-output-plugin');
-const GenerateServiceWorkerPlugin = require('./src/build/generate-service-worker-plugin');
-const EagerDynamicImportPlugin = require('./src/build/eager-dynamic-import-plugin');
 
 const isProduction = process.env.NODE_ENV === 'production';
 const isStandalone = !!process.env.STANDALONE;
@@ -32,10 +30,11 @@ const version = getVersion();
 
 const makeScaffolding = ({full}) => ({
   ...base,
-  devtool: isProduction ? '' : 'source-map',
+  devtool: isProduction ? false : 'source-map',
   output: {
     filename: 'scaffolding/[name].js',
-    path: dist
+    path: dist,
+    publicPath: ''
   },
   entry: full ? {
     'scaffolding-full': './src/scaffolding/export.js',
@@ -52,6 +51,12 @@ const makeScaffolding = ({full}) => ({
     }
   },
   module: {
+    parser: {
+      javascript: {
+        // Exported projects embed the scaffolding bundle and its extension runner.
+        dynamicImportMode: 'eager'
+      }
+    },
     rules: [
       {
         test: /\.jsx?$/,
@@ -66,19 +71,12 @@ const makeScaffolding = ({full}) => ({
         }
       },
       {
-        test: /\.(svg|png)$/i,
-        use: [{
-          loader: 'url-loader'
-        }]
+        test: /\.(svg|png|woff2)$/i,
+        type: 'asset/inline'
       },
       ...(full ? [{
         test: /\.mp3$/i,
-        use: [{
-          loader: 'url-loader',
-          options: {
-            esModule: false
-          }
-        }]
+        type: 'asset/inline'
       }] : [{
         test: /\.mp3$/i,
         use: [{
@@ -86,16 +84,17 @@ const makeScaffolding = ({full}) => ({
         }]
       }]),
       {
+        resourceQuery: /raw/,
+        type: 'asset/source'
+      },
+      {
         test: /\.css$/i,
+        resourceQuery: {not: [/raw/]},
         use: [
           {
             loader: 'style-loader',
             options: {
-              // This function is stringified and run in a web environment
-              insert: (styleElement) => {
-                var el = document.head || document.body || document.documentElement;
-                el.insertBefore(styleElement, el.firstChild);
-              }
+              insert: path.resolve(__dirname, 'src', 'build', 'style-loader-insert.js')
             }
           },
           {
@@ -103,6 +102,7 @@ const makeScaffolding = ({full}) => ({
             options: {
               modules: {
                 localIdentName: 'sc-[local]',
+                namedExport: false,
                 exportLocalsConvention: 'camelCase',
               },
             }
@@ -130,7 +130,7 @@ const commonFrontendPlugins = () => [
 
 const makeWebsite = () => ({
   ...base,
-  devtool: isStandalone ? '' : 'source-map',
+  devtool: isStandalone ? false : 'source-map',
   output: {
     filename: isProduction ? 'js/[name].[contenthash].js' : 'js/[name].js',
     path: dist
@@ -143,7 +143,8 @@ const makeWebsite = () => ({
       svelte: path.resolve('node_modules', 'svelte')
     },
     extensions: ['.mjs', '.js', '.svelte'],
-    mainFields: ['svelte', 'browser', 'module', 'main']
+    mainFields: ['svelte', 'browser', 'module', 'main'],
+    conditionNames: ['svelte', '...']
   },
   optimization: {
     splitChunks: {
@@ -152,21 +153,28 @@ const makeWebsite = () => ({
     }
   },
   module: {
+    parser: {
+      javascript: {
+        dynamicImportMode: isStandalone ? 'eager' : 'lazy'
+      }
+    },
     rules: [
       {
         test: /\.png|\.svg$/i,
-        use: isStandalone ? {
-          loader: 'url-loader'
-        } : {
-          loader: 'file-loader',
-          options: {
-            name: 'assets/[name].[contenthash].[ext]'
-          }
+        type: isStandalone ? 'asset/inline' : 'asset/resource',
+        generator: isStandalone ? {} : {
+          filename: 'assets/[name].[contenthash][ext]'
         }
       },
       {
         test: /\.(html|svelte)$/,
         use: 'svelte-loader'
+      },
+      {
+        test: /node_modules[\\/]svelte[\\/].*\.mjs$/,
+        resolve: {
+          fullySpecified: false
+        }
       },
     ]
   },
@@ -180,24 +188,24 @@ const makeWebsite = () => ({
       ]
     }),
     new webpack.DefinePlugin({
-      'process.env.ENABLE_SERVICE_WORKER': JSON.stringify(process.env.ENABLE_SERVICE_WORKER),
       'process.env.STANDALONE': JSON.stringify(isStandalone ? true : false),
       'process.env.VERSION': JSON.stringify(version),
     }),
     new HtmlWebpackPlugin({
       filename: 'index.html',
       template: './src/p4/template.ejs',
-      chunks: ['p4']
+      chunks: ['p4'],
+      inject: 'body',
+      scriptLoading: 'blocking'
     }),
-    new GenerateServiceWorkerPlugin(),
-    ...(isStandalone ? [new EagerDynamicImportPlugin()] : []),
     ...(process.env.BUNDLE_ANALYZER === 'p4' ? [new BundleAnalyzerPlugin()] : [])
   ],
   devServer: {
-    contentBase: './dist/',
+    static: './dist/',
     compress: true,
-    overlay: true,
-    inline: false,
+    client: false,
+    hot: false,
+    liveReload: false,
     host: '0.0.0.0',
     port: 8947
   },
@@ -205,13 +213,16 @@ const makeWebsite = () => ({
 
 const makeNode = () => ({
   ...base,
-  devtool: '',
+  devtool: false,
   target: 'node',
   output: {
     filename: '[name].js',
     path: dist,
-    library: 'packager',
-    libraryTarget: 'umd'
+    publicPath: '',
+    library: {
+      name: 'packager',
+      type: 'umd'
+    }
   },
   node: {
     __dirname: false,
@@ -222,7 +233,6 @@ const makeNode = () => ({
   externals: {
     '@turbowarp/jszip': '@turbowarp/jszip',
     '@nitro-bolt/sbdl': '@nitro-bolt/sbdl',
-    '@fiahfy/icns': '@fiahfy/icns',
     'cross-fetch': 'cross-fetch',
     'sha.js': 'sha.js',
   },
@@ -230,7 +240,7 @@ const makeNode = () => ({
     rules: [
       {
         test: /\.png|\.svg$/i,
-        use: 'file-loader'
+        type: 'asset/resource'
       }
     ]
   },

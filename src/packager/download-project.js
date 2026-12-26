@@ -19,8 +19,11 @@ const parseStoredProjectOptions = (projectData) => {
   try {
     const serialized = projectData.projectOptions;
     const options = typeof serialized === 'string' ? ExtendedJSON.parse(serialized) : serialized;
-    return options && typeof options === 'object' && !Array.isArray(options) && Object.keys(options).length ?
-      options : null;
+    if (!options || typeof options !== 'object' || Array.isArray(options) || !Object.keys(options).length) return null;
+    if (options.runtimeOptions?.maxClones === 'Infinity') {
+      return {...options, runtimeOptions: {...options.runtimeOptions, maxClones: Infinity}};
+    }
+    return options;
   } catch (e) {
     console.warn('Could not parse stored project settings', e);
     return null;

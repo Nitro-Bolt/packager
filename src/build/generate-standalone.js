@@ -1,13 +1,12 @@
 const pathUtil = require('path');
 const fs = require('fs');
-const glob = require('glob');
 
 const dist = pathUtil.join(__dirname, '..', '..', 'dist');
 console.log(`dist: ${dist}`);
 
-const scaffoldingFiles = glob.sync('scaffolding/*.js', {
+const scaffoldingFiles = fs.globSync('scaffolding/*.js', {
   cwd: dist
-});
+}).map(file => file.split(pathUtil.sep).join('/'));
 console.log(`scaffolding: ${scaffoldingFiles.join(', ')}`);
 const scaffoldingAssets = {};
 for (const path of scaffoldingFiles) {
